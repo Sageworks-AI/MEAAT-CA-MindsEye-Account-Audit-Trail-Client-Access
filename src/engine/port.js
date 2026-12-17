@@ -48,6 +48,12 @@ export function checkPort(sdk) {
   return { ok: missing.length === 0, missing };
 }
 
+/** Checks an SDK object for reading books; returns { ok, missing } listing absent READ_ONLY_OPERATIONS. */
+export function checkReadPort(sdk) {
+  const missing = READ_ONLY_OPERATIONS.filter((name) => lookup(sdk, name).fn === null);
+  return { ok: missing.length === 0, missing };
+}
+
 /** Returns a frozen object exposing only READ_ONLY_OPERATIONS of the SDK. */
 export function readOnlyView(sdk) {
   const view = {};

@@ -50,8 +50,11 @@ prevHash links). If the replayed head differs, the books are refused.
 
 ## Gaps — engine work needed (input for the next task)
 
-- [ ] A browser build of the engine as ONE ES module file the client can copy into
+- [x] A browser build of the engine as ONE ES module file the client can copy into
       `vendor/` (exports `createDemoApi` and `meaat`; includes the sha256 browser shim).
+      Vendored as `vendor/meaat-engine.browser.mjs` (format `meaat-browser-engine` v1),
+      body sha256 `d19331a03095c41ae6d3372856b157d87355c9b68b1c48c811f7f4b05847d3cd`,
+      checked by `src/engine/vendor-check.js`.
 - [x] Replay is confirmed: posting the fixture's 16 drafts through `POST /api/entries`
       and its reversal through `POST /api/entries/11/reverse` in
       `createDemoApi({ chart: ledger.accounts })` reproduces head seq 17 with the
@@ -59,6 +62,19 @@ prevHash links). If the replayed head differs, the books are refused.
       `debit` or `credit` per line — drop the zero side.)
 - [ ] `verify()` is server-only; the replay check above replaces it in the browser.
 - [ ] Budgets / plans stay client-side (C-PLAN) — no engine work.
+
+## Verification levels
+
+| Level | Who | What it proves |
+|---|---|---|
+| **Link check** | the client alone (`verifyBundle`) | file sha256 and byte lengths, every `prevHash` links to the previous entry id, the head matches the last entry, entries balance |
+| **Full hash check** | the engine in the page (`replayBooks`) | the engine rebuilds the books entry by entry and reproduces the same head hash: every entry id recomputed from its body |
+
+Why both exist: change one amount on both sides of entry 6 (124550 → 124560),
+keep the links and ids, and re-seal the file hashes. The books still balance and
+every link holds, so the link check passes. The engine rebuild gives head
+`4546395b…` instead of `45080542…`, so the full hash check refuses them. The site
+runs both; if the engine cannot load it shows `link check only`.
 
 ## What never changes
 

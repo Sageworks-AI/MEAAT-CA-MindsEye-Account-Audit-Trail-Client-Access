@@ -96,6 +96,12 @@ test('openBooks turns an engine error into a result, never a throw', async () =>
   assert.ok(r.errors.some((e) => e.includes('NETWORK')));
 });
 
+test('openBooks from engine accepts a read-only view of the SDK', async () => {
+  const r = await openBooks({ kind: 'engine', sdk: readOnlyView(fakeSdk()) });
+  assert.equal(r.ok, true, JSON.stringify(r.errors));
+  assert.equal(r.origin, 'engine');
+});
+
 test('openBooks refuses an engine missing operations', async () => {
   const sdk = fakeSdk();
   delete sdk.export;
