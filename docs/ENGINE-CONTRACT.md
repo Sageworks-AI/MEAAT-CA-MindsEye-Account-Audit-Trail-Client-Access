@@ -92,6 +92,23 @@ runs both; if the engine cannot load it shows `link check only`.
   link `{ from, to, kind, basis }` (`same_entry`, `same_ref`, `reversal`).
 - **Overlay across papers** — a row is lit for entry *n* when its `refs.entries` includes *n*.
 
+## Workspace (engine screen, copied)
+
+`site/workspace.html` is a one-to-one copy of the engine's own screen (`app/src/client/`, with the demo's tour), in plain JavaScript.
+It runs on a session from `src/engine/session.js`: `openSession(engine, { start: { kind: 'demo' }, seed })` or `{ kind: 'books', ledger }` (full hash check required).
+
+| Tab | SDK calls |
+|---|---|
+| Import | `view.accounts.list()`, `view.import.preview(body)`, `sdk.import.csv(body)` — body `{ csv, dateFormat, counterAccount }` |
+| Record | `view.accounts.list()`, `sdk.entries.post(draft)`, `view.cards.get('receipt', { entryId })`, `view.cards.get('trial_balance', { from, to })` |
+| Papers | `view.cards.get('trial_balance,balance_sheet,income_statement,cash_flow', { from, to })` |
+| Trace | `view.trails.trace({ seq \| amountMinor, from, to, follow })` |
+| Export | `view.export({ format: 'bundle' })`, then `verifyBundle` and `replayBooks` in a fresh engine |
+
+Only Import (commit) and Record use the write calls on `sdk`; every other call goes through `readOnlyView(sdk)`.
+C-MIRROR in this form: the client never alters a verified bundle and never writes money anywhere except inside the in-browser engine,
+through the SDK; reloading starts over; nothing leaves the browser unless the person downloads an export.
+
 ## What never changes
 
 - The engine is not modified by this repo.

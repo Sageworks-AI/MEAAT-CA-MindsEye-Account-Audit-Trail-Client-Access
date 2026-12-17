@@ -75,6 +75,14 @@ See [`docs/ENGINE-CONTRACT.md`](docs/ENGINE-CONTRACT.md) for the operations and 
 - The Ledger pane shows the entry's receipt card and the engine trace in lanes (Assets / Liabilities / Equity / Income / Expenses).
 - Under them, the MindScript explanation of the entry; entry 6 is selected at start, so the detail is never empty.
 
+## Workspace
+
+- `site/workspace.html` is a one-to-one copy of the engine's own screen: Import → Record → Papers → Trace → Export.
+- It runs on the real MEAAT engine in the browser (`vendor/`), starting from the demo shop or your own verified books (full hash check).
+- Import and Record post entries inside that in-browser engine only; nothing leaves the browser unless you download an export.
+- Reloading starts over.
+- The Trace lab stays at `site/index.html`.
+
 ## Build status
 
 - [x] 01 — setup + bundle source
