@@ -76,6 +76,22 @@ every link holds, so the link check passes. The engine rebuild gives head
 `4546395b…` instead of `45080542…`, so the full hash check refuses them. The site
 runs both; if the engine cannot load it shows `link check only`.
 
+## What the client reads from the engine
+
+`src/mindseye/` asks through the read-only view only (request → engine computes → MindsEye shapes the scene → the screen draws it).
+
+- **Papers** — `view.cards.get(types, { asOf, from, to })` → `{ head, cards: [{ type, cacheKey, cacheState, card }] }`.
+  At most 4 types a call (`codex.view.maxCardsPerRequest`). balance_sheet / trial_balance use `asOf`;
+  income_statement / cash_flow use `from` + `to`.
+- **Receipt** — `view.cards.get('receipt', { entryId: seq })`: `entryId` is the seq (a positive integer), not the hash id.
+- **Card** — `{ kind: 'state_card', version: 2, type, title, period, headSeq, currency, columns: [{ key, label, align, format }],
+  sections: [{ id, label, total?, rows: [{ id, code?, label, amount | debit/credit, refs: { entries, accounts } }] }], checks, ok, hash }`.
+  `total` is a number, or `{ debit, credit }` on the trial balance and receipt. The client draws columns from `columns`, never per paper.
+- **Engine trace** — `view.trails.trace({ seq })` → `{ period, follow, currency, found, shown, lanes, traces: [{ id, index, seed, entries, nodes, links, steps, target, checks, status }] }`;
+  lanes `Assets / Liabilities / Equity / Income / Expenses`; node `{ id, seq, lineIndex, account, side, amount, date, accountName, type, lane, memo, reverses, seed }`;
+  link `{ from, to, kind, basis }` (`same_entry`, `same_ref`, `reversal`).
+- **Overlay across papers** — a row is lit for entry *n* when its `refs.entries` includes *n*.
+
 ## What never changes
 
 - The engine is not modified by this repo.
