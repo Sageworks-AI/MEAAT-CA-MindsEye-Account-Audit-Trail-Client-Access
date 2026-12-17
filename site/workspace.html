@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MEAAT-CA Workspace: import a bank statement, record, see the papers, trace an amount, export and verify — on the MEAAT engine, in your browser.">
+<title>MEAAT-CA Workspace · Record and trace</title>
+<link rel="stylesheet" href="workspace/workspace.css">
+<script type="module" src="workspace/app.js"></script>
+</head>
+<body>
+<aside class="dm-tour" id="ws-tour" aria-label="Guided tour" hidden></aside>
+<div class="cl-app">
+  <header class="cl-top">
+    <span class="cl-brand">MEAAT-CA Workspace</span>
+    <nav aria-label="Client pages" id="ws-nav">
+      <a href="#import" data-tab="import">Import</a>
+      <a href="#record" data-tab="record">Record</a>
+      <a href="#papers" data-tab="papers">Papers</a>
+      <a href="#trace" data-tab="trace">Trace</a>
+      <a href="#export" data-tab="export">Export</a>
+      <a href="index.html" class="ws-lab">Trace lab →</a>
+    </nav>
+  </header>
+  <div class="ws-bar">
+    <label for="ws-start" class="ws-inline">Start from</label>
+    <select id="ws-start">
+      <option value="demo" selected>Demo shop</option>
+      <option value="books">My books</option>
+    </select>
+    <button type="button" class="cl-quiet" id="ws-open" hidden>Open bundle…</button>
+    <input type="file" id="ws-file" accept=".json,application/json" hidden>
+    <span id="ws-status" class="cl-muted" role="status"></span>
+    <span id="ws-head" class="ws-head"></span>
+  </div>
+  <main id="ws-main"></main>
+</div>
+</body>
+</html>
