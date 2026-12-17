@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEAAT-CA — Trace</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>MEAAT-CA</h1>
+  <span class="subtitle">MindsEye Account Audit Trail — Client Access</span>
+  <span id="verify"></span>
+  <button id="open-bundle" type="button">Open bundle <input type="file" accept=".json" id="bundle-file" hidden></button>
+</header>
+
+<nav id="controls">
+  <select id="mode">
+    <option value="balance">Balance over time</option>
+    <option value="money">Date × money</option>
+    <option value="items">Date × items</option>
+    <option value="amount">Trace an amount</option>
+    <option value="item">Trace an item</option>
+    <option value="plan">Plan vs actual</option>
+    <option value="twins">Twins</option>
+  </select>
+  <select id="account"></select>
+  <select id="item"></select>
+  <input id="amount" inputmode="numeric" placeholder="Amount in thebe, e.g. 141275">
+</nav>
+
+<main>
+  <section id="chart-wrap">
+    <div id="chart"></div>
+    <div id="legend"></div>
+  </section>
+  <aside id="side">
+    <ol id="entries"></ol>
+  </aside>
+</main>
+
+<section id="detail">
+  <div id="papers"></div>
+  <pre id="mindscript"></pre>
+</section>
+
+<footer>
+  Reads a verified bundle. Never writes money (C-MIRROR). <span id="head"></span>
+</footer>
+</body>
+</html>
