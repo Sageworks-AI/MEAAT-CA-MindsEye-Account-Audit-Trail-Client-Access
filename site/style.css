@@ -1,0 +1,215 @@
+:root {
+  --debit: #1D9E75;
+  --credit: #D85A30;
+  --planned: #878787;
+  --twin: #BA7517;
+  --bg: #ffffff;
+  --fg: #1a1a1a;
+  --muted: #666666;
+  --line: #cccccc;
+  --panel: #f5f5f5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121212;
+    --fg: #e8e8e8;
+    --muted: #999999;
+    --line: #444444;
+    --panel: #1e1e1e;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+h1 { font-size: 1.4em; margin: 0; }
+.subtitle { color: var(--muted); font-size: 0.85em; }
+
+#verify { font-weight: bold; }
+#verify.good { color: #1D9E75; }
+#verify.bad { color: #D85A30; }
+
+#controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+#controls select,
+#controls input,
+#controls button {
+  font: inherit;
+  padding: 4px 8px;
+  background: var(--panel);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 800px) {
+  main { grid-template-columns: 1fr; }
+}
+
+#chart-wrap {
+  background: var(--panel);
+  padding: 8px;
+  border-radius: 6px;
+}
+
+#chart svg { width: 100%; height: auto; display: block; }
+
+#legend {
+  margin-top: 8px;
+  font-size: 0.85em;
+  color: var(--muted);
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+#entries {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 420px;
+  overflow: auto;
+}
+
+#entries > li,
+#entries ul > li {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+#entries > li:hover,
+#entries ul > li:hover { background: var(--panel); }
+
+#entries li.selected {
+  background: var(--panel);
+  border-left: 3px solid var(--debit);
+}
+
+#entries .row { display: flex; gap: 6px; flex-wrap: wrap; }
+#entries .seq { font-weight: bold; }
+#entries .date { color: var(--muted); }
+#entries .amount { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+
+.chip {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 0.8em;
+}
+
+.chip-debit { background: rgba(29, 158, 117, 0.15); color: var(--debit); }
+.chip-credit { background: rgba(216, 90, 48, 0.15); color: var(--credit); }
+
+.badge-twin {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 0.75em;
+  background: rgba(186, 117, 23, 0.2);
+  color: var(--twin);
+}
+
+.badge-rev {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 0.75em;
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.twin-group { border-bottom: 2px solid var(--line); padding: 0; }
+.twin-head { font-size: 0.8em; color: var(--muted); padding: 4px 8px; }
+.twin-group ul { list-style: none; padding: 0; margin: 0; }
+
+#detail { margin-top: 16px; }
+
+#papers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 800px) {
+  #papers { grid-template-columns: repeat(2, 1fr); }
+}
+
+.tile {
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  opacity: 0.4;
+}
+
+.tile.lit { border-style: solid; opacity: 1; }
+
+.tile-title { font-weight: bold; margin-bottom: 4px; font-size: 0.9em; }
+.tile-row { font-size: 0.8em; margin-bottom: 2px; }
+
+#mindscript {
+  background: var(--panel);
+  padding: 12px;
+  border-radius: 6px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.85em;
+  overflow-x: auto;
+  white-space: pre;
+  margin: 0;
+}
+
+.rule { color: var(--debit); font-weight: bold; cursor: help; }
+
+.err { color: var(--credit); }
+
+footer {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 0.8em;
+  display: flex;
+  gap: 12px;
+}
+
+/* SVG */
+.line-actual { stroke: var(--fg); stroke-width: 2; fill: none; }
+.line-planned { stroke: var(--planned); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+.mark-debit, .bar-debit { fill: var(--debit); }
+.mark-credit, .bar-credit { fill: var(--credit); }
+.cell-on { fill: var(--debit); fill-opacity: 0.25; }
+.cell-off { fill: none; stroke: var(--line); }
+.axis { fill: var(--muted); font-size: 11px; }
+.grid { stroke: var(--line); stroke-width: 0.5; }
