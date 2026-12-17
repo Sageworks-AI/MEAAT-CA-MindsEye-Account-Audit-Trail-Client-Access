@@ -1,0 +1,27 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Check fixtures are present
+        run: |
+          test -f fixtures/codex.json || { echo '::error::fixtures/codex.json is missing — add it by hand (see README)'; exit 1; }
+          test -f fixtures/tuck-shop-april-2026.bundle.json || { echo '::error::fixtures/tuck-shop-april-2026.bundle.json is missing — add it by hand (see README)'; exit 1; }
+
+      - name: Run tests
+        run: npm test
