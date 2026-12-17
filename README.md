@@ -59,7 +59,13 @@ Node 20 or newer.
 npm test
 ```
 
-The site arrives in batch 05.
+To open the app locally (browsers refuse ES modules from `file://`):
+
+```sh
+node scripts/serve.js
+```
+
+Then open http://127.0.0.1:8080/site/ (GitHub Pages opens the same page through the root `index.html`).
 
 ## Connecting to the engine
 
@@ -75,13 +81,33 @@ See [`docs/ENGINE-CONTRACT.md`](docs/ENGINE-CONTRACT.md) for the operations and 
 - The Ledger pane shows the entry's receipt card and the engine trace in lanes (Assets / Liabilities / Equity / Income / Expenses).
 - Under them, the MindScript explanation of the entry; entry 6 is selected at start, so the detail is never empty.
 
-## Workspace
+## The app: one tab bar, one full window at a time
 
-- `site/workspace.html` is a one-to-one copy of the engine's own screen: Import → Record → Papers → Trace → Export.
-- It runs on the real MEAAT engine in the browser (`vendor/`), starting from the demo shop or your own verified books (full hash check).
-- Import and Record post entries inside that in-browser engine only; nothing leaves the browser unless you download an export.
-- Reloading starts over.
-- The Trace lab stays at `site/index.html`.
+`site/index.html` is the whole app (`site/app-shell.js`, `site/app.css`). One top tab bar, hash-routed, one window
+visible at a time, each using the full page width (up to 1400px):
+
+**Import · Record · Papers · Trace · Chart · Trace lab · Plan · Explain · Export**
+
+| Window | What it shows | Built from |
+|---|---|---|
+| Import | CSV import: file, date format, "Other side goes to", Preview, Import | `site/workspace/import.js` |
+| Record | the plain-language entry flow | `site/workspace/record.js` |
+| Papers | Main / Sub / Ledger panes from the engine, paper set, 70/20/10 or 60/20/20 | `src/mindseye/`, `site/papers.js`, `site/lanes.js` |
+| Trace | engine trace by entry or amount, lanes and reconciliation; `#trace/<seq>` works | `site/workspace/trace.js` |
+| Chart | Balance over time · Date × money · Date × items, the entries drawn underneath | `src/model/balances.js`, `src/trace/date.js`, `site/chart.js` |
+| Trace lab | Amount · Item · Date · Twins | `src/trace/` |
+| Plan | planned (dashed) vs actual (solid) and the plan summary, when the books' period is the plan's | `src/trace/plan.js`, `plans/` |
+| Explain | MindScript for the selected entry, its papers, "Check the MindScript log" | `src/mindscript/`, `src/codex.js` |
+| Export | export bundle, link check + full hash check, download | `site/workspace/export.js` |
+
+- **Start**: *My books (tuck shop)* (default, full hash check), *Demo shop*, or *Open bundle…*.
+- **One engine session** for the whole app. Import and Record post through the session's SDK; every other window reads only
+  through the read-only view. After a post the app reads the books back once (head, export → `verifyBundle`, movements) and every
+  window shows the new books — no reload, and no window keeps its own copy.
+- **One selected entry** for the whole app (entry 6 at start, else the last); it shows in the header as *Entry #6*. Selecting an
+  entry in any window updates the others.
+- Reloading starts over; nothing leaves the browser unless you download an export.
+- The old trace screen is kept as `site/classic.html` ("Classic view" in the footer). `site/workspace.html` now redirects to `index.html#import`.
 
 ## Build status
 
@@ -89,7 +115,7 @@ See [`docs/ENGINE-CONTRACT.md`](docs/ENGINE-CONTRACT.md) for the operations and 
 - [ ] 02 — movements, balances, overlay
 - [ ] 03 — amount, item, date, twins
 - [ ] 04 — planning, MindScript
-- [ ] 05 — site (time chart UI)
+- [x] 05 — site (time chart UI)
 - [ ] 06 — CI + GitHub Pages
 
 ## License

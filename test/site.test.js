@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { formatMoney, lineChart, barChart, gridChart } from '../site/chart.js';
 
-const appText = await readFile(new URL('../site/app.js', import.meta.url), 'utf8');
+const appText = await readFile(new URL('../site/classic.js', import.meta.url), 'utf8');
 const chartText = await readFile(new URL('../site/chart.js', import.meta.url), 'utf8');
+const appFiles = ['app-shell.js', 'windows/common.js', 'windows/papers.js', 'windows/chart.js', 'windows/tracelab.js', 'windows/plan.js', 'windows/explain.js'];
+const appTexts = await Promise.all(appFiles.map((f) => readFile(new URL(`../site/${f}`, import.meta.url), 'utf8')));
 
 const days = ['2026-04-01', '2026-04-02', '2026-04-03'];
 
@@ -48,7 +50,7 @@ test('gridChart escapes row labels', () => {
 
 test('C-MIRROR: the site never stores, posts or imports node modules', () => {
   const banned = ['localStorage', 'sessionStorage', 'XMLHttpRequest', "method: 'POST'", 'method: "POST"', "from 'node:"];
-  for (const text of [appText, chartText]) {
+  for (const text of [appText, chartText, ...appTexts]) {
     for (const word of banned) assert.ok(!text.includes(word), word);
   }
 });

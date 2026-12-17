@@ -3,67 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MEAAT-CA — Trace</title>
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.js"></script>
+<meta name="description" content="MEAAT-CA: import, record, see the papers, trace, chart, plan, explain and export your books — on the MEAAT engine, in your browser.">
+<title>MEAAT-CA</title>
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app-shell.js"></script>
 </head>
 <body>
-<header>
-  <h1>MEAAT-CA</h1>
-  <span class="subtitle">MindsEye Account Audit Trail — Client Access</span>
-  <span id="verify"></span>
-  <button id="open-bundle" type="button">Open bundle <input type="file" accept=".json" id="bundle-file" hidden></button>
-</header>
-
-<nav id="controls">
-  <select id="mode">
-    <option value="papers" selected>Papers (engine)</option>
-    <option value="balance">Balance over time</option>
-    <option value="money">Date × money</option>
-    <option value="items">Date × items</option>
-    <option value="amount">Trace an amount</option>
-    <option value="item">Trace an item</option>
-    <option value="plan">Plan vs actual</option>
-    <option value="twins">Twins</option>
-  </select>
-  <select id="account"></select>
-  <select id="item"></select>
-  <input id="amount" inputmode="numeric" placeholder="Amount in thebe, e.g. 141275">
-  <select id="paper-set" title="Papers to open (a state holds 1 or 3 papers)">
-    <option value="balance_sheet">Balance sheet (1 paper)</option>
-    <option value="balance_sheet,income_statement,cash_flow">Balance sheet + income statement + cash flow (3 papers)</option>
-    <option value="trial_balance">Trial balance (1 paper)</option>
-    <option value="income_statement,balance_sheet,cash_flow">Income statement + balance sheet + cash flow (3 papers)</option>
-  </select>
-  <select id="split" title="Pane widths: Main / Sub / Ledger">
-    <option value="70/20/10">70 / 20 / 10</option>
-    <option value="60/20/20">60 / 20 / 20</option>
-  </select>
-</nav>
-
-<section id="papers-view" hidden>
-  <div class="pane" id="pane-main"><div class="pane-label">Main</div><div class="pane-body" id="pane-main-body"></div></div>
-  <div class="pane" id="pane-sub"><div class="pane-label">Sub</div><div class="pane-body" id="pane-sub-body"></div></div>
-  <div class="pane" id="pane-ledger"><div class="pane-label">Ledger</div><div class="pane-body" id="pane-ledger-body"></div></div>
-</section>
-
-<main>
-  <section id="chart-wrap">
-    <div id="chart"></div>
-    <div id="legend"></div>
-  </section>
-  <aside id="side">
-    <ol id="entries"></ol>
-  </aside>
-</main>
-
-<section id="detail">
-  <div id="papers"></div>
-  <pre id="mindscript"></pre>
-</section>
-
-<footer>
-  Reads a verified bundle. Never writes money (C-MIRROR). <span id="head"></span>
-</footer>
+<div class="app">
+  <header class="app-top">
+    <span class="app-brand">MEAAT-CA</span>
+    <span id="app-badge" class="badge" role="status"></span>
+    <span id="app-head" class="app-head"></span>
+    <span id="app-selected" class="app-selected"></span>
+    <label class="app-start">Start
+      <select id="app-start">
+        <option value="books" selected>My books (tuck shop)</option>
+        <option value="demo">Demo shop</option>
+        <option value="open">Open bundle…</option>
+      </select>
+    </label>
+    <input type="file" id="app-file" accept=".json,application/json" hidden>
+  </header>
+  <nav id="app-tabs" class="app-tabs" role="tablist" aria-label="Windows"></nav>
+  <main id="app-main"></main>
+  <footer class="app-foot">
+    <span>Reads through the engine's read-only view; only Import and Record post, inside the in-browser engine (C-MIRROR). Reload to start over.</span>
+    <a href="classic.html">Classic view</a>
+  </footer>
+</div>
 </body>
 </html>
