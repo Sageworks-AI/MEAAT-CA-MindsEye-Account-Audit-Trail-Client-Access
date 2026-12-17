@@ -1,0 +1,62 @@
+{
+  "format": "meaat-plan",
+  "version": 1,
+  "name": "Tuck shop — April 2026",
+  "currency": "BWP",
+  "period": {
+    "from": "2026-04-01",
+    "to": "2026-04-30"
+  },
+  "rule": "C-PLAN: planned amounts are plans, not entries",
+  "lines": [
+    {
+      "id": "P1",
+      "account": "4000",
+      "label": "Sales week 1",
+      "date": "2026-04-06",
+      "amount": 130000
+    },
+    {
+      "id": "P2",
+      "account": "4000",
+      "label": "Sales week 2",
+      "date": "2026-04-13",
+      "amount": 130000
+    },
+    {
+      "id": "P3",
+      "account": "4000",
+      "label": "Sales week 3",
+      "date": "2026-04-20",
+      "amount": 130000
+    },
+    {
+      "id": "P4",
+      "account": "4000",
+      "label": "Sales week 4",
+      "date": "2026-04-27",
+      "amount": 130000
+    },
+    {
+      "id": "P5",
+      "account": "5200",
+      "label": "Rent",
+      "date": "2026-04-05",
+      "amount": 75000
+    },
+    {
+      "id": "P6",
+      "account": "5100",
+      "label": "Wages",
+      "date": "2026-04-25",
+      "amount": 50000
+    },
+    {
+      "id": "P7",
+      "account": "1200",
+      "label": "Stock bought",
+      "date": "2026-04-02",
+      "amount": 100000
+    }
+  ]
+}
