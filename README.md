@@ -61,12 +61,11 @@ npm test
 
 The site arrives in batch 05.
 
-## Connecting to the engine (coming next)
+## Connecting to the engine
 
-The client already has the socket: `src/engine/port.js` lists the SDK operations it may use, and `src/source/index.js` opens books from a fixture, a file or the engine.
-The screen only ever gets a read-only view of the SDK, so it cannot write money (C-MIRROR).
-The engine's browser build will land in `vendor/`, and books will then come from the engine in the visitor's browser — no PC, no server.
-See [`docs/ENGINE-CONTRACT.md`](docs/ENGINE-CONTRACT.md) for the operations, the replay check and the open gaps.
+Connected: the MEAAT engine runs in the page (`vendor/meaat-engine.browser.mjs`, checked against its header sha256). No PC, no server.
+The site rebuilds the books inside the engine entry by entry; if the engine's head hash equals the bundle's, they pass a full hash check and the screen reads them back through a read-only view (C-MIRROR).
+See [`docs/ENGINE-CONTRACT.md`](docs/ENGINE-CONTRACT.md) for the operations and the two verification levels.
 
 ## Build status
 

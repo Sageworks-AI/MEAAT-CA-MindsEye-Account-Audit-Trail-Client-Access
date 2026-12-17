@@ -2,6 +2,8 @@
 // Never writes money: only reads a verified bundle (rule C-MIRROR).
 
 import { openBooks } from '../src/source/index.js';
+import { replayBooks } from '../src/engine/replay.js';
+import { checkVendorText } from '../src/engine/vendor-check.js';
 import { loadCodex, ruleById } from '../src/codex.js';
 import { toMovements } from '../src/model/movements.js';
 import { dailySeries } from '../src/model/balances.js';
@@ -496,7 +498,59 @@ function selectSeq(seq) {
   renderDetail(seq);
 }
 
-// Later: openBooks({ kind: 'engine', sdk: readOnlyView(meaat({ fetch: createDemoApi(...).makeFetch() })) })
+const ENGINE_URL = '../vendor/meaat-engine.browser.mjs';
+let enginePromise = null;
+
+/** Loads the vendored engine once; resolves to the module, or null if it cannot load. */
+function loadEngine() {
+  if (!enginePromise) {
+    enginePromise = (async () => {
+      // Fetch the file and check it against its own header sha256 before running
+      // it. It stands alone (no imports), so it can run from a blob URL: this also
+      // works on servers that do not send .mjs as JavaScript (scripts/serve.js).
+      try {
+        const res = await fetch(ENGINE_URL);
+        if (!res.ok) return null;
+        const text = await res.text();
+        const checked = await checkVendorText(text);
+        if (!checked.ok) return null;
+        const url = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
+        try { return await import(url); } finally { URL.revokeObjectURL(url); }
+      } catch {
+        return null;
+      }
+    })();
+  }
+  return enginePromise;
+}
+
+/** Rebuilds verified books in the engine and shows them, or refuses them. */
+async function showBooks(verified, codexObj, planObj) {
+  if (!verified.ok) { failVerify(verified.errors); return; }
+
+  const engine = await loadEngine();
+  if (!engine) {
+    applyBundle(verified, codexObj, planObj);
+    verifyEl.textContent = `Verified · ${verified.head.seq} entries · ${verified.origin} · link check only`;
+    fillControls();
+    render();
+    const note = document.createElement('div');
+    note.textContent = 'Engine not loaded — full hash check skipped';
+    legendEl.appendChild(note);
+    return;
+  }
+
+  const rep = await replayBooks(engine, verified.ledger);
+  if (!rep.ok) { failVerify(rep.errors); return; }
+
+  const live = await openBooks({ kind: 'engine', sdk: rep.view });
+  if (!live.ok) { failVerify(live.errors); return; }
+
+  applyBundle(live, codexObj, planObj);
+  verifyEl.textContent = `Verified · ${live.head.seq} entries · engine · full hash check`;
+  fillControls();
+  render();
+}
 
 /** Fetches the three data files, verifies the bundle and draws the first view. */
 async function boot() {
@@ -506,12 +560,7 @@ async function boot() {
       fetch('../fixtures/codex.json').then((r) => r.json()),
       fetch('../plans/april-2026.plan.json').then((r) => r.json()),
     ]);
-
-    if (!verified.ok) { failVerify(verified.errors); return; }
-
-    applyBundle(verified, codexRes, planRes);
-    fillControls();
-    render();
+    await showBooks(verified, codexRes, planRes);
   } catch (err) {
     failVerify([String(err && err.message ? err.message : err)]);
   }
@@ -583,9 +632,7 @@ bundleFile.addEventListener('change', async () => {
     const codexRes = await fetch('../fixtures/codex.json').then((r) => r.json());
     const planRes = await fetch('../plans/april-2026.plan.json').then((r) => r.json());
 
-    applyBundle(verified, codexRes, planRes);
-    fillControls();
-    render();
+    await showBooks(verified, codexRes, planRes);
   } catch (err) {
     failVerify([String(err && err.message ? err.message : err)]);
   }

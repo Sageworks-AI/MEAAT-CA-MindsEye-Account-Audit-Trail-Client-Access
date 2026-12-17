@@ -2,7 +2,7 @@
 // the answer has the same shape whatever the origin. Never writes money.
 
 import { readBundle, verifyBundle } from './bundle.js';
-import { checkPort } from '../engine/port.js';
+import { checkReadPort } from '../engine/port.js';
 
 /** Builds a failed result for an origin with the given errors. */
 function failed(origin, errors) {
@@ -20,7 +20,8 @@ async function readAndVerify(objOrText, origin) {
 /** Exports a bundle from an engine SDK, verifies it and checks it against the engine head. */
 async function openFromEngine(spec) {
   const sdk = spec.sdk;
-  const port = checkPort(sdk);
+  // Reading books needs only the read operations: the screen passes readOnlyView(sdk).
+  const port = checkReadPort(sdk);
   if (!port.ok) {
     return failed('engine', ['[C-UNKNOWN] engine is missing: ' + port.missing.join(', ')]);
   }
