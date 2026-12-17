@@ -1,7 +1,7 @@
 // Wires the trace screen to the trace modules. Single module, no framework.
 // Never writes money: only reads a verified bundle (rule C-MIRROR).
 
-import { readBundle, verifyBundle } from '../src/source/bundle.js';
+import { openBooks } from '../src/source/index.js';
 import { loadCodex, ruleById } from '../src/codex.js';
 import { toMovements } from '../src/model/movements.js';
 import { dailySeries } from '../src/model/balances.js';
@@ -185,7 +185,7 @@ function applyBundle(verified, codexObj, planObj) {
   }
   state.days = stepDays(state.from, state.to);
 
-  verifyEl.textContent = `Verified · ${verified.head.seq} entries`;
+  verifyEl.textContent = `Verified · ${verified.head.seq} entries · ${verified.origin}`;
   verifyEl.className = 'good';
   headEl.textContent = 'head ' + String(verified.head.hash || '').slice(0, 12);
 }
@@ -496,19 +496,17 @@ function selectSeq(seq) {
   renderDetail(seq);
 }
 
+// Later: openBooks({ kind: 'engine', sdk: readOnlyView(meaat({ fetch: createDemoApi(...).makeFetch() })) })
+
 /** Fetches the three data files, verifies the bundle and draws the first view. */
 async function boot() {
   try {
-    const [bundleRes, codexRes, planRes] = await Promise.all([
-      fetch('../fixtures/tuck-shop-april-2026.bundle.json').then((r) => r.json()),
+    const [verified, codexRes, planRes] = await Promise.all([
+      openBooks({ kind: 'fixture', url: '../fixtures/tuck-shop-april-2026.bundle.json' }),
       fetch('../fixtures/codex.json').then((r) => r.json()),
       fetch('../plans/april-2026.plan.json').then((r) => r.json()),
     ]);
 
-    const read = readBundle(bundleRes);
-    if (!read.ok) { failVerify(read.errors); return; }
-
-    const verified = await verifyBundle(read.bundle);
     if (!verified.ok) { failVerify(verified.errors); return; }
 
     applyBundle(verified, codexRes, planRes);
@@ -579,10 +577,7 @@ bundleFile.addEventListener('change', async () => {
 
   try {
     const text = await file.text();
-    const read = readBundle(text);
-    if (!read.ok) { failVerify(read.errors); return; }
-
-    const verified = await verifyBundle(read.bundle);
+    const verified = await openBooks({ kind: 'file', text });
     if (!verified.ok) { failVerify(verified.errors); return; }
 
     const codexRes = await fetch('../fixtures/codex.json').then((r) => r.json());
