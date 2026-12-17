@@ -1,0 +1,194 @@
+{
+  "format": "meaat-codex",
+  "version": 1,
+  "generatedFrom": "Sageworks-AI/MindsEye-Account-Audit-Trail-MEAAT",
+  "generatedAt": "2026-12-17",
+  "money": {
+    "unit": "minor",
+    "currency": {
+      "code": "BWP",
+      "exponent": 2,
+      "symbol": "P"
+    },
+    "decimals": 2,
+    "floats": false,
+    "note": "Integer thebe. 25000 = P250.00"
+  },
+  "accounts": {
+    "types": [
+      "asset",
+      "liability",
+      "equity",
+      "revenue",
+      "expense"
+    ],
+    "naturalSide": {
+      "asset": "debit",
+      "expense": "debit",
+      "liability": "credit",
+      "equity": "credit",
+      "revenue": "credit"
+    },
+    "cashFlowClasses": [
+      "operating",
+      "investing",
+      "financing"
+    ],
+    "rules": [
+      "cash accounts must be assets"
+    ]
+  },
+  "entryRules": [
+    {
+      "id": "R-MEMO",
+      "rule": "memo required"
+    },
+    {
+      "id": "R-MIN",
+      "rule": "at least 2 lines"
+    },
+    {
+      "id": "R-MAX",
+      "rule": "at most 32 lines"
+    },
+    {
+      "id": "R-SIDE",
+      "rule": "each line has exactly one of debit or credit"
+    },
+    {
+      "id": "R-NEG",
+      "rule": "no negative amounts"
+    },
+    {
+      "id": "R-ACC",
+      "rule": "every account must exist"
+    },
+    {
+      "id": "R-BAL",
+      "rule": "debits equal credits"
+    },
+    {
+      "id": "R-ZERO",
+      "rule": "entry must have value"
+    },
+    {
+      "id": "R-REFS",
+      "rule": "refs values are text, number or yes/no"
+    },
+    {
+      "id": "R-REV",
+      "rule": "mistakes are reversed, never edited; a reversal cannot be reversed; an entry is reversed once"
+    },
+    {
+      "id": "R-CHAIN",
+      "rule": "each entry holds the hash of the one before (prevHash); verify fails if anything changes"
+    }
+  ],
+  "time": {
+    "tick": "date + seq",
+    "note": "same-day entries keep their order by seq"
+  },
+  "papers": {
+    "trial_balance": {
+      "period": "instant",
+      "minTier": "summary"
+    },
+    "balance_sheet": {
+      "period": "instant",
+      "minTier": "summary"
+    },
+    "income_statement": {
+      "period": "range",
+      "minTier": "summary"
+    },
+    "cash_flow": {
+      "period": "range",
+      "minTier": "summary"
+    },
+    "receipt": {
+      "period": "entry",
+      "minTier": "standard"
+    }
+  },
+  "view": {
+    "maxCardsPerRequest": 4,
+    "modes": [
+      "read",
+      "input",
+      "trail"
+    ],
+    "tiers": [
+      "summary",
+      "standard",
+      "full"
+    ]
+  },
+  "trailLinks": [
+    "same_entry",
+    "same_account",
+    "reversal",
+    "ref"
+  ],
+  "events": [
+    "request.received",
+    "entry.posted",
+    "entry.reversed",
+    "card.built",
+    "card.hit",
+    "card.miss",
+    "trail.saved",
+    "impact.computed",
+    "journal.verified"
+  ],
+  "importCsv": {
+    "columns": [
+      "date",
+      "description",
+      "amount"
+    ],
+    "posting": "one bank account against one counter account per import"
+  },
+  "exportFormats": [
+    "json",
+    "csv",
+    "bundle"
+  ],
+  "bundleFormat": {
+    "manifest": [
+      "format",
+      "version",
+      "head",
+      "entries",
+      "period",
+      "exportedAt",
+      "engineVersion",
+      "files"
+    ],
+    "files": [
+      "ledger.json",
+      "ledger.csv"
+    ]
+  },
+  "clientRules": [
+    {
+      "id": "C-STATE",
+      "rule": "a state holds 1 or 3 papers"
+    },
+    {
+      "id": "C-UNKNOWN",
+      "rule": "anything not identified is labelled unknown, never guessed"
+    },
+    {
+      "id": "C-PLAN",
+      "rule": "budget amounts are plans, not entries"
+    },
+    {
+      "id": "C-MIRROR",
+      "rule": "the client never writes money; it only reads a verified bundle"
+    },
+    {
+      "id": "C-TWIN",
+      "rule": "entries sharing date, item or amount are tagged as twins for review, never merged"
+    }
+  ]
+}
