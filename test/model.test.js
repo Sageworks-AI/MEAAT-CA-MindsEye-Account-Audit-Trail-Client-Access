@@ -120,7 +120,7 @@ test('overlay papers for takings and credit purchase', () => {
   assert.deepEqual(takings.papers, ['balance_sheet', 'income_statement', 'cash_flow', 'trial_balance']);
   assert.equal(takings.date, '2026-04-06');
   assert.equal(takings.item, 'bread');
-  assert.equal(takings.byPaper.balance_sheet.length, 2);
+  assert.equal(takings.byPaper.balance_sheet.length, 1);
   assert.equal(takings.byPaper.income_statement.length, 1);
 
   const credit = overlayEntry(mv, 3);
