@@ -92,9 +92,11 @@ runs both; if the engine cannot load it shows `link check only`.
   link `{ from, to, kind, basis }` (`same_entry`, `same_ref`, `reversal`).
 - **Overlay across papers** — a row is lit for entry *n* when its `refs.entries` includes *n*.
 
-## Workspace (engine screen, copied)
+## The app (one session, separate windows)
 
-`site/workspace.html` is a one-to-one copy of the engine's own screen (`app/src/client/`, with the demo's tour), in plain JavaScript.
+`site/index.html` (`site/app-shell.js`) is one app with one engine session and nine windows. The Workspace windows below
+(Import, Record, Papers-as-cards, Trace, Export) are the engine screen's own (`app/src/client/`), in plain JavaScript; the app
+mounts Import, Record, Trace and Export from `site/workspace/` as they are. (`site/workspace.html` now redirects to `index.html#import`.)
 It runs on a session from `src/engine/session.js`: `openSession(engine, { start: { kind: 'demo' }, seed })` or `{ kind: 'books', ledger }` (full hash check required).
 
 | Tab | SDK calls |
@@ -106,6 +108,17 @@ It runs on a session from `src/engine/session.js`: `openSession(engine, { start:
 | Export | `view.export({ format: 'bundle' })`, then `verifyBundle` and `replayBooks` in a fresh engine |
 
 Only Import (commit) and Record use the write calls on `sdk`; every other call goes through `readOnlyView(sdk)`.
+
+The app's other windows read the same session only through the view:
+
+| Window | Calls |
+|---|---|
+| Papers | `computeScene(view, request)`: `view.cards.get(papers, { asOf, from, to })`, `view.cards.get('receipt', { entryId })`, `view.trails.trace({ seq })` |
+| Chart, Trace lab, Plan, Explain | none: they read the shared movements (`toMovements` of the verified export) |
+
+After every post the app refreshes once: `view.head()`, `view.export({ format: 'bundle' })` → `verifyBundle` (and the manifest
+head must equal the engine head) → `toMovements`. Windows never keep their own copy of the books. Import and Record get an api
+that can post; Trace and Export get a read-only api; every other window gets the read-only view and the shared state, never the SDK.
 C-MIRROR in this form: the client never alters a verified bundle and never writes money anywhere except inside the in-browser engine,
 through the SDK; reloading starts over; nothing leaves the browser unless the person downloads an export.
 
