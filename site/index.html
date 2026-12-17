@@ -17,6 +17,7 @@
 
 <nav id="controls">
   <select id="mode">
+    <option value="papers" selected>Papers (engine)</option>
     <option value="balance">Balance over time</option>
     <option value="money">Date × money</option>
     <option value="items">Date × items</option>
@@ -28,7 +29,23 @@
   <select id="account"></select>
   <select id="item"></select>
   <input id="amount" inputmode="numeric" placeholder="Amount in thebe, e.g. 141275">
+  <select id="paper-set" title="Papers to open (a state holds 1 or 3 papers)">
+    <option value="balance_sheet">Balance sheet (1 paper)</option>
+    <option value="balance_sheet,income_statement,cash_flow">Balance sheet + income statement + cash flow (3 papers)</option>
+    <option value="trial_balance">Trial balance (1 paper)</option>
+    <option value="income_statement,balance_sheet,cash_flow">Income statement + balance sheet + cash flow (3 papers)</option>
+  </select>
+  <select id="split" title="Pane widths: Main / Sub / Ledger">
+    <option value="70/20/10">70 / 20 / 10</option>
+    <option value="60/20/20">60 / 20 / 20</option>
+  </select>
 </nav>
+
+<section id="papers-view" hidden>
+  <div class="pane" id="pane-main"><div class="pane-label">Main</div><div class="pane-body" id="pane-main-body"></div></div>
+  <div class="pane" id="pane-sub"><div class="pane-label">Sub</div><div class="pane-body" id="pane-sub-body"></div></div>
+  <div class="pane" id="pane-ledger"><div class="pane-label">Ledger</div><div class="pane-body" id="pane-ledger-body"></div></div>
+</section>
 
 <main>
   <section id="chart-wrap">

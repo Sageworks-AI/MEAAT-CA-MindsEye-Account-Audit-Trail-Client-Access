@@ -213,3 +213,96 @@ footer {
 .cell-off { fill: none; stroke: var(--line); }
 .axis { fill: var(--muted); font-size: 11px; }
 .grid { stroke: var(--line); stroke-width: 0.5; }
+
+/* Papers (engine): three panes — Main / Sub / Ledger */
+[hidden] { display: none !important; }
+
+#papers-view {
+  display: grid;
+  grid-template-columns:
+    minmax(0, var(--w-main, 7fr))
+    minmax(200px, var(--w-sub, 2fr))
+    minmax(240px, var(--w-ledger, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  #papers-view { grid-template-columns: 1fr; }
+}
+
+.pane {
+  background: var(--panel);
+  border-radius: 6px;
+  padding: 8px;
+  min-width: 0;
+}
+
+.pane-label {
+  font-size: 0.75em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.pane-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow-x: auto; }
+.hint { color: var(--muted); font-size: 0.85em; margin: 0; }
+
+.paper {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8em;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+}
+
+.paper caption {
+  text-align: left;
+  font-weight: bold;
+  padding: 4px 6px;
+}
+
+.paper caption .period { font-weight: normal; color: var(--muted); font-size: 0.9em; }
+#pane-main .paper { font-size: 0.9em; }
+#pane-main .paper caption { font-size: 1.3em; }
+
+.paper th, .paper td {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.paper thead th { color: var(--muted); font-weight: normal; }
+.paper .num { text-align: right; white-space: nowrap; }
+.paper tr.section th { font-weight: bold; background: var(--panel); }
+.paper tbody tr[data-entries] { cursor: pointer; }
+.paper tbody tr[data-entries]:hover { background: var(--panel); }
+
+.paper tr.lit {
+  background: rgba(29, 158, 117, 0.16);
+
+}
+
+.paper tr.lit td { font-weight: 600; }
+.paper tr.lit td:first-child { border-left: 4px solid var(--debit); }
+
+.lanes-wrap { overflow-x: auto; background: var(--bg); border-radius: 4px; }
+.lanes { display: block; width: 100%; min-width: 480px; height: auto; }
+.lane-band { fill: transparent; }
+.lane-band.odd { fill: var(--panel); }
+.link { stroke: var(--muted); stroke-width: 1; stroke-opacity: 0.6; }
+.link-reversal { stroke: var(--twin); stroke-dasharray: 4 3; stroke-opacity: 1; }
+.lanes circle { cursor: pointer; stroke: var(--bg); stroke-width: 1; }
+.lanes circle.seed { stroke: var(--fg); stroke-width: 2.5; }
+
+.pane .mindscript {
+  background: var(--bg);
+  padding: 8px;
+  border-radius: 4px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.75em;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  margin: 0;
+}

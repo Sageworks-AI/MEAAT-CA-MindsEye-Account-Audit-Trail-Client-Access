@@ -67,6 +67,14 @@ Connected: the MEAAT engine runs in the page (`vendor/meaat-engine.browser.mjs`,
 The site rebuilds the books inside the engine entry by entry; if the engine's head hash equals the bundle's, they pass a full hash check and the screen reads them back through a read-only view (C-MIRROR).
 See [`docs/ENGINE-CONTRACT.md`](docs/ENGINE-CONTRACT.md) for the operations and the two verification levels.
 
+## Papers (engine)
+
+- Three panes: **Main** (the focus paper), **Sub** (the other open papers, same period) and **Ledger** (the selected entry).
+- A state holds 1 or 3 papers (C-STATE): balance sheet, income statement, cash flow or trial balance — all computed by the engine.
+- Overlay across papers: selecting an entry lights every row, on every open paper, whose engine `refs.entries` include it.
+- The Ledger pane shows the entry's receipt card and the engine trace in lanes (Assets / Liabilities / Equity / Income / Expenses).
+- Under them, the MindScript explanation of the entry; entry 6 is selected at start, so the detail is never empty.
+
 ## Build status
 
 - [x] 01 — setup + bundle source

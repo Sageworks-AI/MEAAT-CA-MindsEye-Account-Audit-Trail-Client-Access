@@ -15,6 +15,10 @@ import { findTwins, twinTags } from '../src/trace/twins.js';
 import { loadPlan, planTrail, planSummary } from '../src/trace/plan.js';
 import { explainEntry, toText } from '../src/mindscript/explain.js';
 import { formatMoney, lineChart, barChart, gridChart } from './chart.js';
+import { makeRequest } from '../src/mindseye/request.js';
+import { computeScene } from '../src/mindseye/compute.js';
+import { paperHtml, receiptHtml } from './papers.js';
+import { lanesSvg } from './lanes.js';
 
 const verifyEl = document.getElementById('verify');
 const headEl = document.getElementById('head');
@@ -29,6 +33,16 @@ const itemSel = document.getElementById('item');
 const amountInput = document.getElementById('amount');
 const bundleFile = document.getElementById('bundle-file');
 const openBundleBtn = document.getElementById('open-bundle');
+const mainEl = document.querySelector('main');
+const detailEl = document.getElementById('detail');
+const papersViewEl = document.getElementById('papers-view');
+const paneMainEl = document.getElementById('pane-main-body');
+const paneSubEl = document.getElementById('pane-sub-body');
+const paneLedgerEl = document.getElementById('pane-ledger-body');
+const paperSetSel = document.getElementById('paper-set');
+const splitSel = document.getElementById('split');
+
+const DEFAULT_SEQ = 6;
 
 const PAPER_NAMES = {
   balance_sheet: 'Balance sheet',
@@ -49,7 +63,10 @@ const state = {
   days: [],
   from: null,
   to: null,
-  mode: 'balance',
+  mode: 'papers',
+  view: null,
+  paperSet: 'balance_sheet',
+  split: '70/20/10',
   account: '1000',
   item: 'bread',
   amount: '141275',
@@ -143,6 +160,15 @@ function fillControls() {
   fillItemSelect();
   amountInput.value = state.amount;
   modeSel.value = state.mode;
+  paperSetSel.value = state.paperSet;
+  splitSel.value = state.split;
+}
+
+/** Returns the default selection: seq 6 if the books have it, else the last entry. */
+function defaultSeq() {
+  const seqs = state.ledger && Array.isArray(state.ledger.entries) ? state.ledger.entries.map((e) => e.seq) : [];
+  if (seqs.includes(DEFAULT_SEQ)) return DEFAULT_SEQ;
+  return seqs.length > 0 ? Math.max(...seqs) : null;
 }
 
 /** Shows the unverified state: errors in the entries list, nothing else drawn. */
@@ -160,6 +186,12 @@ function failVerify(errors) {
   papersEl.innerHTML = '';
   msEl.textContent = '';
   headEl.textContent = '';
+  paneMainEl.innerHTML = '';
+  paneSubEl.innerHTML = '';
+  paneLedgerEl.innerHTML = '';
+  papersViewEl.hidden = true;
+  mainEl.hidden = false;
+  detailEl.hidden = false;
 }
 
 /** Stores a verified bundle into state and rebuilds the derived data. */
@@ -468,9 +500,77 @@ function renderTwins() {
   }
 }
 
+/** Shows the Papers layout or the chart layout, and the controls each one uses. */
+function applyModeLayout() {
+  const papers = state.mode === 'papers';
+  papersViewEl.hidden = !papers;
+  mainEl.hidden = papers;
+  detailEl.hidden = papers;
+  paperSetSel.hidden = !papers;
+  splitSel.hidden = !papers;
+  accountSel.hidden = papers;
+  itemSel.hidden = papers;
+  amountInput.hidden = papers;
+  const [m, s, l] = state.split.split('/').map(Number);
+  papersViewEl.style.setProperty('--w-main', `${m}fr`);
+  papersViewEl.style.setProperty('--w-sub', `${s}fr`);
+  papersViewEl.style.setProperty('--w-ledger', `${l}fr`);
+}
+
+/** Returns the MindScript explanation of a seq as decorated HTML ('' if none). */
+function mindscriptHtml(seq) {
+  const rec = seq == null ? null : explainEntry(state.ledger, state.mv, seq);
+  return rec ? decorateRuleIds(escapeHtml(toText(rec))) : '';
+}
+
+let sceneToken = 0;
+
+/** Asks MindsEye for the scene (request → engine → shape) and draws the three panes. */
+async function renderPapers() {
+  const token = ++sceneToken;
+  const seq = state.selectedSeq;
+  const msBlock = `<pre class="mindscript">${mindscriptHtml(seq)}</pre>`;
+
+  if (!state.view) {
+    paneMainEl.innerHTML = '<div class="err">Papers come from the engine, and the engine is not loaded.</div>';
+    paneSubEl.innerHTML = '';
+    paneLedgerEl.innerHTML = msBlock;
+    return;
+  }
+
+  const papers = state.paperSet.split(',');
+  const req = makeRequest({ papers, focus: papers[0], period: { from: state.from, to: state.to }, select: seq });
+  const res = req.ok ? await computeScene(state.view, req.request) : { ok: false, errors: req.errors };
+  if (token !== sceneToken) return; // a newer selection is already being drawn
+
+  if (!res.ok) {
+    paneMainEl.innerHTML = res.errors.map((e) => `<div class="err">${escapeHtml(e)}</div>`).join('');
+    paneSubEl.innerHTML = '';
+    paneLedgerEl.innerHTML = msBlock;
+    return;
+  }
+
+  const { scene } = res;
+  paneMainEl.innerHTML = paperHtml(scene.main, { lit: scene.overlay[scene.main.type] || [] });
+  paneSubEl.innerHTML = scene.sub.length === 0
+    ? '<p class="hint">Pick a 3-paper set to compare.</p>'
+    : scene.sub.map((p) => paperHtml(p, { lit: scene.overlay[p.type] || [] })).join('');
+
+  let ledger = '';
+  ledger += scene.ledger.receipt ? receiptHtml(scene.ledger.receipt) : '<p class="hint">Select an entry.</p>';
+  if (scene.ledger.trace) ledger += `<div class="lanes-wrap">${lanesSvg(scene.ledger.trace)}</div>`;
+  ledger += msBlock;
+  paneLedgerEl.innerHTML = ledger;
+}
+
 /** Redraws chart, legend, entries list, and detail panel from state. */
 function render() {
   if (!state.ledger) return;
+  applyModeLayout();
+  if (state.mode === 'papers') {
+    renderPapers();
+    return;
+  }
 
   chartEl.innerHTML = '';
   legendEl.innerHTML = '';
@@ -491,7 +591,12 @@ function render() {
 
 /** Selects one seq: updates list highlight and refreshes the detail panel. */
 function selectSeq(seq) {
+  if (!Number.isInteger(seq) || seq <= 0) return;
   state.selectedSeq = seq;
+  if (state.mode === 'papers') {
+    renderPapers();
+    return;
+  }
   for (const li of entriesEl.querySelectorAll('li[data-seq]')) {
     li.classList.toggle('selected', Number(li.dataset.seq) === seq);
   }
@@ -530,7 +635,9 @@ async function showBooks(verified, codexObj, planObj) {
 
   const engine = await loadEngine();
   if (!engine) {
+    state.view = null;
     applyBundle(verified, codexObj, planObj);
+    state.selectedSeq = defaultSeq();
     verifyEl.textContent = `Verified · ${verified.head.seq} entries · ${verified.origin} · link check only`;
     fillControls();
     render();
@@ -546,7 +653,9 @@ async function showBooks(verified, codexObj, planObj) {
   const live = await openBooks({ kind: 'engine', sdk: rep.view });
   if (!live.ok) { failVerify(live.errors); return; }
 
+  state.view = rep.view;
   applyBundle(live, codexObj, planObj);
+  state.selectedSeq = defaultSeq();
   verifyEl.textContent = `Verified · ${live.head.seq} entries · engine · full hash check`;
   fillControls();
   render();
@@ -598,6 +707,29 @@ modeSel.addEventListener('change', () => {
     fillAccountSelect(null);
   }
   render();
+});
+
+papersViewEl.addEventListener('click', (e) => {
+  const node = e.target.closest('[data-seq]');
+  if (node) {
+    selectSeq(Number(node.getAttribute('data-seq')));
+    return;
+  }
+  const row = e.target.closest('tr[data-entries]');
+  if (row) {
+    const first = row.getAttribute('data-entries').split(',').filter(Boolean)[0];
+    if (first) selectSeq(Number(first));
+  }
+});
+
+paperSetSel.addEventListener('change', () => {
+  state.paperSet = paperSetSel.value;
+  render();
+});
+
+splitSel.addEventListener('change', () => {
+  state.split = splitSel.value;
+  applyModeLayout();
 });
 
 accountSel.addEventListener('change', () => {
