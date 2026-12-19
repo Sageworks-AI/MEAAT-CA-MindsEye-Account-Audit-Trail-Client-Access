@@ -332,3 +332,10 @@ text.cl-cr { fill: var(--credit); }
 .entries > li { padding: 6px 8px; border-bottom: 1px solid var(--line); }
 .entries > li:hover { background: var(--panel); }
 .entries li.selected { background: var(--panel); border-left: 3px solid var(--debit); }
+
+/* Filed by MEAAT-FL: unlisted rows/sections and the laws line under each paper */
+.paper tr.unlisted td:first-child, .paper tr.unlisted th:first-child { border-left: 2px dashed var(--cl-muted); }
+.paper tr.unlisted { color: var(--cl-muted); }
+.tag-unlisted { font-size: 0.75em; padding: 0 4px; border: 1px dashed var(--cl-muted); border-radius: 3px; color: var(--cl-muted); }
+.filed-by { font-size: 0.8em; color: var(--cl-muted); margin: 2px 0 10px; }
+.papers-foot { font-size: 0.8em; color: var(--cl-muted); margin-top: 6px; }

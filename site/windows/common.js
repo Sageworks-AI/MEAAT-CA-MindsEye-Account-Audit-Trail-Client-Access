@@ -4,6 +4,7 @@
 import { formatMoney } from '../chart.js';
 import { amountPath } from '../../src/trace/amount.js';
 import { ruleById } from '../../src/codex.js';
+import { lawText } from '../../src/filing/law.js';
 
 /** Escapes text for safe insertion as HTML (element text or attribute value). */
 export function esc(text) {
@@ -86,4 +87,12 @@ export function selectedLineHtml(mv, seq) {
   const path = seq == null ? null : amountPath(mv, seq);
   if (!path) return '<p class="selected-line hint">No entry selected.</p>';
   return `<p class="selected-line">Selected: <b>Entry #${esc(seq)}</b> · ${esc(path.date)} · ${esc(path.memo)} · ${esc(formatMoney(path.total))}</p>`;
+}
+
+/** Wraps R-, C- and F- rule ids inside already-escaped text with a span carrying the rule's sentence (lawText) as tooltip. */
+export function decorateLawIds(escapedText, codex, rules) {
+  return escapedText.replace(/\b([RCF]-[A-Z]+)\b/g, (id) => {
+    const text = lawText(codex, rules, id);
+    return text ? `<span class="rule" title="${esc(text)}">${id}</span>` : id;
+  });
 }

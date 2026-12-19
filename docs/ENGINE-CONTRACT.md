@@ -122,6 +122,22 @@ that can post; Trace and Export get a read-only api; every other window gets the
 C-MIRROR in this form: the client never alters a verified bundle and never writes money anywhere except inside the in-browser engine,
 through the SDK; reloading starts over; nothing leaves the browser unless the person downloads an export.
 
+## Filing layer (MEAAT-FL)
+The loop: the engine computes the papers, the filing layer arranges them, the client draws them.
+- **The file.** `vendor/meaat-filing.browser.mjs` is MEAAT-FL's brain A browser build, copied byte-for-byte from Sageworks-AI/MEAAT-FL-Filing-Layer commit `d4839dc` (`filing/dist/`).
+- **Its fingerprints.** An 8-line header:
+  - line 1 is `// MEAAT filing layer — browser build (format meaat-filing-browser v1)`;
+  - line 2 is `// brain: a (+ shared)`;
+  - manifest digest `888d48b9e2311eb6bf368818d51e511113c2f2bc3fc00f3885409abce2624c2b`;
+  - brain digest `1a4ab6ec4ae8013cfadc6e564de55e2ee576c92a402d703deebd5c3fa1b06395`;
+  - body sha256 `22f93dd5c5bb74e786769b92aa4c3df81fbcc540f4c1e413e012485458693760` (the body is everything after line 8).
+- **Checks at load,** once per app session, in `src/filing/load.js`:
+  - **F-SEAL** (`src/filing/check.js`): the header lines are present and the body's sha256 equals the stated one.
+  - **F-LAW** (`src/filing/law.js`): every R- and C- rule in `fixtures/codex.json` is in the filing layer's `RULES` with the same id, the same source and the byte-identical sentence, and `RULES` has no extra R- or C- rule.
+  - Only then is `openFiling()` used.
+- **Arranging.** `src/filing/file-scene.js` passes the scene's main, sub and receipt panes through `filing.arrange(pane, scale)`; receipts always use `month`. Each filed pane keeps its lit rows and carries its plan's `cites`, `layoutId` and `digest`. No amount changes (F-PASS).
+- **Fallback.** A pane the filing layer cannot arrange (for example `cash_flow` at `year`) is drawn as the engine sent it, with `cites: ['C-UNKNOWN']` and a note. If the file is missing or a check fails, every paper is drawn in engine order and the Papers window shows `Filing layer not used: <first error>`. The books are never hidden.
+
 ## What never changes
 
 - The engine is not modified by this repo.

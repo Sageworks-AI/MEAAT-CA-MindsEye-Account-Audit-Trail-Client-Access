@@ -1,6 +1,6 @@
 {
   "name": "meaat-client-access",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "description": "Trace-first client for the MEAAT accounting engine. Reads a verified export bundle and lets you trace amounts, items and dates across your papers, see twins, plan against actuals, and read why every movement happened. Never writes money.",
