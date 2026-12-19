@@ -31,11 +31,13 @@ function cell(col, value) {
   return String(value);
 }
 
+const UNLISTED_TAG = ' <span class="tag-unlisted">unlisted</span>';
+
 /** Builds the section header row: its label spans the leading text columns, then its total (a number, or an object keyed by column). */
 function sectionRow(section, columns) {
   const firstMoney = columns.findIndex((c) => c.format === 'money');
   const span = Math.max(1, firstMoney === -1 ? columns.length : firstMoney);
-  const cells = [`<th${span > 1 ? ` colspan="${span}"` : ''}>${esc(section.label ?? section.id ?? '')}</th>`];
+  const cells = [`<th${span > 1 ? ` colspan="${span}"` : ''}>${esc(section.label ?? section.id ?? '')}${section.unlisted ? UNLISTED_TAG : ''}</th>`];
   for (let i = span; i < columns.length; i += 1) {
     const col = columns[i];
     let text = '';
@@ -45,7 +47,7 @@ function sectionRow(section, columns) {
     }
     cells.push(`<th${col.align === 'right' ? ' class="num"' : ''}>${esc(text)}</th>`);
   }
-  return `<tr class="section">${cells.join('')}</tr>`;
+  return `<tr class="section${section.unlisted ? ' unlisted' : ''}">${cells.join('')}</tr>`;
 }
 
 /** Renders a pane as a <table class="paper">; rows whose id is in lit get class "lit". */
@@ -67,11 +69,15 @@ export function paperHtml(pane, { lit = [] } = {}) {
     parts.push(sectionRow(section, columns));
     for (const row of section.rows || []) {
       const entries = row.refs && Array.isArray(row.refs.entries) ? row.refs.entries : [];
-      const cls = litSet.has(row.id) ? ' class="lit"' : '';
+      const classes = [];
+      if (litSet.has(row.id)) classes.push('lit');
+      if (row.unlisted) classes.push('unlisted');
+      const cls = classes.length ? ` class="${classes.join(' ')}"` : '';
       parts.push(`<tr${cls} data-row="${esc(row.id)}" data-entries="${esc(entries.join(','))}">`);
-      for (const col of columns) {
-        parts.push(`<td${col.align === 'right' ? ' class="num"' : ''}>${esc(cell(col, row[col.key]))}</td>`);
-      }
+      const tagAt = row.unlisted ? Math.max(0, columns.findIndex((c) => c.key === 'label')) : -1;
+      columns.forEach((col, i) => {
+        parts.push(`<td${col.align === 'right' ? ' class="num"' : ''}>${esc(cell(col, row[col.key]))}${i === tagAt ? UNLISTED_TAG : ''}</td>`);
+      });
       parts.push('</tr>');
     }
     parts.push('</tbody>');

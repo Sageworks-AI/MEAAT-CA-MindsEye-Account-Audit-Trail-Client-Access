@@ -81,6 +81,13 @@ See [`docs/ENGINE-CONTRACT.md`](docs/ENGINE-CONTRACT.md) for the operations and 
 - The Ledger pane shows the entry's receipt card and the engine trace in lanes (Assets / Liabilities / Equity / Income / Expenses).
 - Under them, the MindScript explanation of the entry; entry 6 is selected at start, so the detail is never empty.
 
+## Filed by MEAAT-FL
+Before the Papers window draws a paper, the filing layer [MEAAT-FL](https://github.com/Sageworks-AI/MEAAT-FL-Filing-Layer) (`vendor/meaat-filing.browser.mjs`) arranges it: section and row order, labels, and the layout's scale.
+A Scale select switches between month and year layouts; a paper with no layout at that scale stays in engine order, with a note saying so.
+Under every paper, a line names the laws it followed (for example `F-ORDER`, `F-PASS`), each with its sentence as a tooltip.
+Amounts are never touched: every total and row amount is the engine's own (F-PASS). A row the layout does not list is drawn and marked unlisted, never dropped.
+The filing file is checked before use (F-SEAL: its body sha256; F-LAW: its R- and C- rules match `fixtures/codex.json` word for word); if a check fails, the papers are drawn in engine order and the window says why.
+
 ## The app: one tab bar, one full window at a time
 
 `site/index.html` is the whole app (`site/app-shell.js`, `site/app.css`). One top tab bar, hash-routed, one window
